@@ -1,0 +1,17 @@
+# Postgres local para desenvolvimento. Em produção, aponte DATABASE_URL para um
+# Postgres gerenciado (Neon/Supabase/Vercel Postgres) — o schema é o mesmo.
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: orkciu
+      POSTGRES_PASSWORD: orkciu
+      POSTGRES_DB: orkciu
+    ports:
+      - '5432:5432'
+    volumes:
+      - orkciu_postgres_data:/var/lib/postgresql/data
+
+volumes:
+  orkciu_postgres_data:

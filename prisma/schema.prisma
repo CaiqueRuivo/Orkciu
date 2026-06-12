@@ -1,0 +1,49 @@
+// Schema do banco de pedidos/clientes da Orkciu.
+// Como a loja vende um produto único, os itens do pedido ficam como snapshot
+// JSON — é um registro imutável do que foi comprado, no preço da época.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Cliente {
+  id       String   @id @default(cuid())
+  nome     String
+  cpf      String   @unique
+  criadoEm DateTime @default(now())
+  pedidos  Pedido[]
+}
+
+model Pedido {
+  id             String       @id @default(cuid())
+  clienteId      String
+  cliente        Cliente      @relation(fields: [clienteId], references: [id])
+  itens          Json
+  subtotal       Decimal      @db.Decimal(10, 2)
+  cep            String
+  endereco       String
+  numero         String
+  complemento    String?
+  bairro         String
+  cidade         String
+  estado         String
+  status         StatusPedido @default(PENDENTE)
+  mpPreferenceId String?
+  mpPaymentId    String?
+  criadoEm       DateTime     @default(now())
+  atualizadoEm   DateTime     @updatedAt
+
+  @@index([clienteId])
+  @@index([mpPreferenceId])
+}
+
+enum StatusPedido {
+  PENDENTE
+  APROVADO
+  RECUSADO
+  CANCELADO
+}
